@@ -6,6 +6,13 @@ Project Sonus clones a voice entirely on your phone, saves it for reuse, and spe
 text — of any length — in that voice: in the app, and system-wide as Android's
 text-to-speech engine. No server, no uploads, airplane-mode friendly.
 
+> **Upstream project — [Neuphonic](https://github.com/neuphonic):**
+> engine & runtime → <https://github.com/neuphonic/neutts> ·
+> models → <https://huggingface.co/neuphonic/neutts-mini-1>
+>
+> Project Sonus is an Android app built on Neuphonic's NeuTTS runtime; for engine/model
+> documentation, benchmarks and other platforms, head upstream.
+
 ![Platform](https://img.shields.io/badge/Android-12%20→%2016%20(API%2031–36)-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
 ![Engine](https://img.shields.io/badge/Engine-NeuTTS%20Mini%201-0F5E5C)

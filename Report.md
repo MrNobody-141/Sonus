@@ -113,6 +113,11 @@ Per user instruction: best-possible stack prioritising scalability, modularity, 
 - Added a detailed, professional `README.md`: feature list, badges, tech-stack table, module/architecture summary, Quick start (prereqs, model fetching from Hugging Face, build/test commands), usage guide (speak/clone/voice manager/system TTS), project structure, credits/licences, status.
 - Added Apache-2.0 `LICENSE` for app code; updated `ARCHITECTURE.md` §6 model row to note git-ignore + fetch script.
 
+### 2027-01-01 — README redirects to upstream Neuphonic
+
+- Added a prominent upstream callout near the top of `README.md` linking the Neuphonic GitHub org/repo (`github.com/neuphonic/neutts`) and the `neuphonic/neutts-mini-1` Hugging Face model page, clarifying Project Sonus is an Android client built on their runtime.
+- Note: committing/pushing this change follows completion of the in-flight models-history-rewrite force-push (avoid concurrent git operations).
+
 ---
 
 ## Open blockers / next steps
