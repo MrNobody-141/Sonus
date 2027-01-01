@@ -3,6 +3,14 @@
 > **Standing instruction (added 2027-01-01):** At the end of *every* assistant message,
 > append that message's progress to this file — what was done, what was decided, what
 > remains. Keep entries dated, honest about verification, and in chronological order.
+>
+> **Standing instruction (added 2027-01-01, reporting rules):**
+> 1. **Append-only:** after every milestone, add onto this report — older content is
+>    never removed or rewritten. Corrections/superseded items are recorded as new
+>    dated entries, so the full history (including mistakes and their fixes) survives.
+> 2. **Push at the end of every report:** each report update is committed and pushed
+>    to the repo (`MrNobody-141/Sonus`, `main`) in the same turn — the remote copy
+>    is always in sync with the local report.
 
 - App: **Project Sonus** (on-device voice cloning + TTS, NeuTTS Mini 1)
 - Target: Android 12 (API 31) → Android 16 (API 36), arm64-v8a
@@ -149,6 +157,12 @@ Per user instruction: best-possible stack prioritising scalability, modularity, 
 - **Result: `BUILD SUCCESSFUL`** — `:core:text:test` + `:core:audio:test` pass, `:app:compileDebugKotlin` (all modules incl. `:feature:monitor`) compiles. Verified locally with JDK 17.0.21.1 + Gradle 8.14.3 wrapper + SDK 36 in the portable temp toolchain. CI (`.github/workflows/android.yml`) mirrors this remotely.
 - **What the monitor monitors** (user asked): Memory (total/available/low + app PSS, private-dirty, Java heap), CPU (app %, system %, cores, freq best-effort, loadavg), Battery (level/status/health/temp/voltage/source/energy), Thermal (status, headroom, readable zones best-effort), Storage (volume total/free, app cache), System (uptime, cumulative RX/TX traffic, device/Android/ABI). Everything is permission-free; readings Android blocks (CPU freq, SoC zones, energy counter on some OEMs) show "Not available".
 - Build-log artefacts from local verification removed from the working tree before committing.
+
+### 2027-01-01 — Reporting rules confirmed (append-only + push every report)
+
+- User instruction recorded: after every milestone, append to this report without removing older content; push report changes to the repo at the end of every report update.
+- Applied immediately: both rules added to the standing-instruction block at the top of this file; this entry appended (nothing above it modified). Report committed and pushed in the same turn.
+- Superseding note (new entry, per append-only rule): the "Open blockers" list below is preserved as written earlier, but items 1–2 are now partly done — JDK 17 + Gradle wrapper + SDK 36 exist in the portable temp toolchain and the local build/tests pass (see previous entry). Remaining from that list: on-device verification, full APK assembly test with NDK, Room migrations before release.
 
 ---
 
