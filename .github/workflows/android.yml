@@ -23,13 +23,17 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      # Runners ship an Android SDK + sdkmanager; install what the build needs.
-      # (android-actions/setup-android@v3 failed at setup time on this repo, so
-      # we drive sdkmanager directly — fewer moving parts.)
+      # Runners ship an Android SDK, but sdkmanager is not on PATH — call it by
+      # full path. (android-actions/setup-android@v3 also failed at setup on
+      # this repo; fewer moving parts wins.)
       - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          SDKMANAGER="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          echo "Using $SDKMANAGER"
+          ls -la "$(dirname "$SDKMANAGER")"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          echo "sdk.dir=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" > local.properties
 
       - name: Make wrapper executable
         run: chmod +x gradlew

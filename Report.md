@@ -167,6 +167,13 @@ Per user instruction: best-possible stack prioritising scalability, modularity, 
 - `README.md` status updated: unit tests pass, debug APK assembles locally, on-device verification is next.
 - This entry, the workflow fix and the README update committed and pushed in the same turn (append-only rule; older entries untouched).
 
+### 2027-01-01 — Status check (user-requested) + CI path fix
+
+- **Local:** git clean, `main` in sync with origin at `98845f2` (before this entry). Debug APK present from the assembly milestone (207.8 MB). Unit tests + `:app:compileDebugKotlin` + `:app:assembleDebug` all pass locally (portable JDK 17 / Gradle 8.14.3 / SDK 36 / NDK 28 toolchain); the app has **not yet been run on a physical device** — that remains the main unverified area (clone→speak round-trip, system-TTS handshake, monitor readings on real hardware).
+- **GitHub:** remote has no model GGUFs (verified), README professionalised with Neuphonic redirect.
+- **CI:** run for `98845f2` still failed, now at the "Install Android SDK packages" step (previous runs failed at the setup-android action step). Job logs aren't readable unauthenticated (HTTP 403), but the step sequence points at `sdkmanager` not being on the runner PATH. Fix applied in this commit: call sdkmanager by full path (`$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager`), list the directory for debuggability, and write `local.properties`. CI is therefore still **unproven** until the next run completes — recorded honestly rather than assumed fixed.
+- This status entry appended (append-only) and pushed with the workflow fix in the same turn.
+
 ### 2027-01-01 — Reporting rules confirmed (append-only + push every report)
 
 - User instruction recorded: after every milestone, append to this report without removing older content; push report changes to the repo at the end of every report update.
