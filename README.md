@@ -144,6 +144,8 @@ assets (app/src/main/assets/)
 
 ## Status
 
-Scaffold complete and pushed; first on-device build/verification is the next milestone
-(see [Report.md](Report.md) → *Open blockers*). Contributions and issues welcome —
+Unit tests pass and the debug APK assembles locally (`:app:assembleDebug`, verified
+contents: native libs, models, stock voices). On-device verification (clone→speak
+round-trip, system-TTS handshake) is the next milestone — see
+[Report.md](Report.md) for the full progress log. Contributions and issues welcome —
 please keep changes inside module boundaries (see ARCHITECTURE.md §12 extension recipes).

@@ -23,11 +23,13 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      # Runners ship an Android SDK + sdkmanager; install what the build needs.
+      # (android-actions/setup-android@v3 failed at setup time on this repo, so
+      # we drive sdkmanager directly — fewer moving parts.)
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
       - name: Make wrapper executable
         run: chmod +x gradlew

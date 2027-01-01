@@ -158,6 +158,15 @@ Per user instruction: best-possible stack prioritising scalability, modularity, 
 - **What the monitor monitors** (user asked): Memory (total/available/low + app PSS, private-dirty, Java heap), CPU (app %, system %, cores, freq best-effort, loadavg), Battery (level/status/health/temp/voltage/source/energy), Thermal (status, headroom, readable zones best-effort), Storage (volume total/free, app cache), System (uptime, cumulative RX/TX traffic, device/Android/ABI). Everything is permission-free; readings Android blocks (CPU freq, SoC zones, energy counter on some OEMs) show "Not available".
 - Build-log artefacts from local verification removed from the working tree before committing.
 
+### 2027-01-01 — Full debug APK assembled locally; CI setup fixed
+
+- Installed NDK 28.0.13004108 into the portable SDK and ran `:app:assembleDebug`.
+  - First attempt failed in `ndk-build` configure: the project path contains a space (`GAME TEST`) and AGP/ndk-build mishandles it (`APP_BUILD_SCRIPT points to an unknown file` while the file exists). Workaround used locally: build through a directory junction with no spaces (`…\Temp\opencode\sonus` → project dir); on-device/CI/Linux paths have no such issue. Stale-daemon file locks cleared (`gradlew --stop` + build-dir cleanup) before the clean run.
+  - **Result: `BUILD SUCCESSFUL` — `app-debug.apk` (207.8 MB).** Contents verified with zip listing: `lib/arm64-v8a/libneutts.so` + `libsonus_jni.so` (our bridge builds and links), the 3 model GGUFs, all 20 stock `.mtv` voices, manifest, multidex classes.
+- GitHub Actions diagnosis (both runs, `fe3fc22` + `04ee415`): failure was in the **"Set up Android SDK" step** (`android-actions/setup-android@v3`) itself, before any project code ran. Replaced it with direct `sdkmanager` calls (runners preinstall the SDK); the push containing this fix retriggers CI.
+- `README.md` status updated: unit tests pass, debug APK assembles locally, on-device verification is next.
+- This entry, the workflow fix and the README update committed and pushed in the same turn (append-only rule; older entries untouched).
+
 ### 2027-01-01 — Reporting rules confirmed (append-only + push every report)
 
 - User instruction recorded: after every milestone, append to this report without removing older content; push report changes to the repo at the end of every report update.
