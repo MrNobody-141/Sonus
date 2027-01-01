@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple sound-wave mark: three rounded bars. Vector, tinted by the adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#E8F3F2"
+        android:pathData="M30,44 h8 v20 h-8 z M50,32 h8 v44 h-8 z M70,40 h8 v28 h-8 z" />
+</vector>

@@ -1,0 +1,137 @@
+# Project Sonus — Progress Report
+
+> **Standing instruction (added 2027-01-01):** At the end of *every* assistant message,
+> append that message's progress to this file — what was done, what was decided, what
+> remains. Keep entries dated, honest about verification, and in chronological order.
+
+- App: **Project Sonus** (on-device voice cloning + TTS, NeuTTS Mini 1)
+- Target: Android 12 (API 31) → Android 16 (API 36), arm64-v8a
+- Last updated: 2027-01-01
+
+## Status summary
+
+| Area | State |
+|---|---|
+| Architecture & tech stack | ✅ Decided, documented in `ARCHITECTURE.md` + `plan.md` |
+| `config.json` | ✅ Received, saved (root + `app/src/main/assets/`), one field added (`voice_encoder`) |
+| Models in place | ✅ 3 GGUFs (backbone 51.6 MB, decoder 23.3 MB, voice-encoder 46.9 MB) in `app/src/main/assets/models/` |
+| Stock voices + language data | ✅ 20 upstream `.mtv` + `voices.json` + `neutts-data/` in assets |
+| Native engine | ✅ Scaffolded: vendored `libneutts.so` + own JNI bridge (`sonus_jni.c`) + upstream `neutts.h` |
+| Android project scaffold | ✅ 12 Gradle modules, Compose UI, Room/DataStore, system TTS service |
+| Unit tests written | ✅ `TextChunkerTest`, `AudioTrackPlayerMathTest` (not yet executed — no SDK/Gradle on this machine) |
+| Actual Gradle build | ⏳ Blocked: needs JDK 17 + Android SDK 36 + NDK r28+ + `gradle wrapper` generation |
+| On-device verification | ⏳ Blocked: needs physical arm64 device/emulator |
+
+---
+
+## Progress log
+
+### 2027-01-01 — Discovery & planning
+
+- Inspected working directory: found the 3 NeuTTS Mini 1 GGUF files (verified GGUF v3, ~122 MB total).
+- Researched upstream sources (web search tool was paywalled; used GitHub API directly):
+  - `neuphonic/neutts` — official model + C++ runtime (`runtime/`, ggml-based, Android build script, `neutts.h` C API).
+  - `11sm11/NeuVoice-Android` — reference arm64 Android impl of the same model (system TTS service, `.mtv` clones, text chunking).
+- Created `plan.md` v1: goals, initial tech stack, UX direction, milestones, open questions.
+- Asked the user 4 scoping questions (system-TTS registration, stock voices, languages, app name).
+
+### 2027-01-01 — User decisions recorded
+
+- Speech must be in the **cloned voice for TTS** → interpreted as: system TTS engine included, active voice speaks everywhere (flagged as an assumption to correct if wrong).
+- **Full stock set** (20 voices) bundled.
+- Languages: user first picked English + major EU; later `config.json` listed 9 languages → config treated as authoritative (data-driven, trimmable later with no code change).
+- App named **Project Sonus**. Package set to `com.sonus.app`.
+
+### 2027-01-01 — Global agent skills installed
+
+- Installed 44 skills into `~/.agents/skills/` from GitHub:
+  - 17 from `new-silvermoon/awesome-android-agent-skills` (architecture, data layer, ViewModel, Gradle logic, coroutines, Compose UI/navigation, accessibility, testing, emulator, performance…).
+  - 26 from `skydoves/compose-performance-skills` (recomposition, stability, R8, baseline profiles, lazy layouts…).
+  - 1 from `dinoy-raj/material-3-expressive-skill` (`material-3-expressive`).
+- Skipped `aldefy/compose-skill` (repo returned 404).
+
+### 2027-01-01 — Architecture locked & project scaffolded
+
+Per user instruction: best-possible stack prioritising scalability, modularity, documented architecture at every step.
+
+- Wrote `ARCHITECTURE.md`: principles, 12-module graph, dependency rules, layering,
+  error model (`AppResult`/`AppError`), native-engine boundary + rebuild instructions,
+  data flows (speak/clone/voices), system-TTS design, config handling, threading,
+  UI/navigation, extension recipes ("add a language/model/feature/engine"), testing
+  strategy, build instructions, ADRs, known limitations.
+- Updated `plan.md` (status → scaffolded; module structure; config/language decision).
+- Created the Gradle multi-module project:
+  - Build system: root `build.gradle.kts`, `settings.gradle.kts` (12 modules),
+    `gradle/libs.versions.toml` (all versions centralised), `gradle.properties`, `.gitignore`.
+  - `:core:common` — `AppResult`/`AppError`, `DispatcherProvider` seam.
+  - `:core:model` — `Voice`, `CloneRequest`, `SynthesisRequest`, `SpeechConfig`, `Language`,
+    `VoiceRepository`/`SettingsRepository` ports.
+  - `:core:text` — `TextChunker` (sentence/clause splitting, lossless, ≤450 chars/chunk;
+    engine caps each native call at ~30 s of audio) + unit tests.
+  - `:core:audio` — `AudioPlayer`/`AudioTrackPlayer` (streaming AudioTrack 24 kHz PCM16,
+    pitch-preserving 0.5×–2× time-scale) + `AudioCapture` (microphone Flow + WAV decoder)
+    + pure-math unit tests.
+  - `:core:engine-api` — `TtsEngine` port (streaming Flow synthesis, voice creation).
+  - `:core:engine-neutts` — `NeuttsEngine` (mutex-serialised native calls, channel-based
+    PCM streaming, cancellation via JNI callback), `NeuttsNative` (1:1 `neutts.h` binding),
+    `AssetExtractor` (first-run model copy, marker-guarded), `cpp/sonus_jni.c` + `Android.mk`,
+    vendored `libneutts.so`, `LICENSE_NEUTTS.txt`/`LICENSE_APACHE_2.0.txt`.
+  - `:core:data` — Room (`VoiceEntity`/`VoiceDao`/`VoiceDatabase`), `VoiceRepositoryImpl`
+    (stock seeding from `voices.json`, clone/import/delete), `VoiceFileStore` (`.mtv` +
+    transcript sidecar), `ConfigLoader` (parses `config.json`), `SettingsRepositoryImpl` (DataStore).
+  - `:feature:speak` — Speak screen (unbounded text, voice picker, rate slider) + ViewModel.
+  - `:feature:voices` — Voice Manager (preview/set-active/share/delete, empty/error states) + ViewModel.
+  - `:feature:clone` — Clone screen (record/import WAV, transcript, duration guards,
+    engine quality warnings) + ViewModel.
+  - `:feature:settings` — Settings/diagnostics/licences screen + ViewModel.
+  - `:app` — `AppContainer` composition root, drawer shell (`ModalNavigationDrawer` with
+    Voice Manager entry), Material 3 theme (dynamic colour + authored fallback),
+    launcher icon, `SonusTtsService` (system TTS engine speaking the active/cloned voice)
+    + `CheckVoiceDataActivity`/`GetSampleTextActivity`, FileProvider voice sharing.
+- Assets assembled in `app/src/main/assets/`: models (user GGUFs), `config.json`,
+  `neutts-data/` (text front-end packs), `voices/` (20 stock `.mtv` + `voices.json`) — 33 files, ~137 MB.
+- Pre-build fixes found & applied during a self-review scan: missing KSP plugin in
+  `:core:data`, missing Compose compiler plugin/`compose=true` in feature modules,
+  Room migration-fallback API made version-safe, one Kotlin syntax slip in `AudioTrackPlayer`.
+- Verification performed: no TODO/placeholder markers, brace balance across all Kotlin
+  files, module/file inventory. **Not verified:** actual compilation/device run (see blockers).
+
+### 2027-01-01 — This report
+
+- Created `Report.md` per user instruction; agreed standing rule: append progress at the end of every message (see top of this file).
+
+### 2027-01-01 — Git initialised & pushed to GitHub
+
+- Ran `git init -b main`, added remote `https://github.com/MrNobody-141/Sonus.git` (verified: repo exists and was empty).
+- Excluded the root-level GGUF duplicates via `.gitignore` (`/neutts-*.gguf`) — canonical copies live in `app/src/main/assets/models/`; keeps the repo ~140 MB and under GitHub's 100 MB/file limit (largest tracked file: 51.6 MB backbone).
+- Initial commit `8380ab4` ("Project Sonus: on-device NeuTTS Mini 1 voice cloning & TTS app (initial scaffold)", 115 files) pushed to `main`; verified via `git ls-remote` and the GitHub API (remote HEAD = `8380ab4`). GitHub warned the 51.6 MB backbone GGUF exceeds its 50 MB recommendation but accepted it (< 100 MB hard limit).
+
+### 2027-01-01 — Models removed from GitHub; professional README
+
+- Per user instruction ("don't add the larger models into github"): all GGUFs removed from the remote — git-ignored (`app/src/main/assets/models/*.gguf` + root duplicates), history rewritten (fresh orphan commit + force-push) so the ~122 MB models do not linger in old commits. Local copies on this machine are untouched.
+- Added `scripts/fetch-models.ps1` + `scripts/fetch-models.sh` (copy from repo root → `hf` CLI → manual instructions) and `app/src/main/assets/models/.gitkeep` so the directory exists in a fresh clone.
+- Added a detailed, professional `README.md`: feature list, badges, tech-stack table, module/architecture summary, Quick start (prereqs, model fetching from Hugging Face, build/test commands), usage guide (speak/clone/voice manager/system TTS), project structure, credits/licences, status.
+- Added Apache-2.0 `LICENSE` for app code; updated `ARCHITECTURE.md` §6 model row to note git-ignore + fetch script.
+
+---
+
+## Open blockers / next steps
+
+1. **Dev environment:** install JDK 17 + Android Studio (SDK platform 36, NDK r28+ for
+   16 KB page alignment on Android 15/16), generate the Gradle wrapper (`gradle wrapper`),
+   then `./gradlew :app:assembleDebug`. Expect minor version-catalog fixes on first build.
+2. **Run pure tests:** `./gradlew :core:text:test :core:audio:test`.
+3. **On-device check (arm64):** engine load + short synth per language, clone→speak
+   round-trip, Voice Manager preview, system-TTS selection in Android Settings.
+4. **Before release:** real Room migrations (currently destructive fallback), voice-handle
+   caching optimisation in `NeuttsEngine`, MP3 import via MediaCodec (optional),
+   confirm package id `com.sonus.app`.
+
+## Key decisions (one line each)
+
+- Multi-module native Kotlin/Compose: features depend on ports, implementations hide behind them.
+- Official upstream `libneutts.so` + own thin JNI bridge; rebuildable from `neuphonic/neutts` (ARCHITECTURE §6.1).
+- Long text = streamed chunks (`TextChunker`), never one giant engine call.
+- Cloned voices are portable `.mtv` files + transcript sidecars; metadata in Room, prefs in DataStore.
+- Manual DI (`AppContainer`) for now — replaceable without touching features.
+- `config.json` is authoritative for models/languages/sample rate.

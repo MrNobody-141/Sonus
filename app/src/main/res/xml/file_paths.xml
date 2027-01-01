@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Cloned/stock voice files live here; only shared on explicit user action. -->
+    <files-path name="voices" path="voices/" />
+</paths>

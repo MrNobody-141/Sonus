@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Registered via SonusTtsService; settingsActivity deep-links Android TTS settings back to the app. -->
+<tts-engine xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.sonus.app.MainActivity" />

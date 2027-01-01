@@ -1,0 +1,15 @@
+*.iml
+# Model weights are never tracked in git (large binaries; fetch with
+# scripts/fetch-models.ps1|.sh — see README "Quick start"). Root copies are
+# duplicates of app/src/main/assets/models/.
+/neutts-*.gguf
+app/src/main/assets/models/*.gguf
+.gradle/
+.idea/
+build/
+*/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+.DS_Store
