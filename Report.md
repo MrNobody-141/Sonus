@@ -118,6 +118,38 @@ Per user instruction: best-possible stack prioritising scalability, modularity, 
 - Added a prominent upstream callout near the top of `README.md` linking the Neuphonic GitHub org/repo (`github.com/neuphonic/neutts`) and the `neuphonic/neutts-mini-1` Hugging Face model page, clarifying Project Sonus is an Android client built on their runtime.
 - Note: committing/pushing this change follows completion of the in-flight models-history-rewrite force-push (avoid concurrent git operations).
 
+### 2027-01-01 — Development continues: build tooling & CI
+
+- Environment audit: this machine has only JDK 25 (no Gradle, Android SDK, Studio, or `gh`) — Gradle 8.14.3 refuses to run on JDK 25, so a portable Temurin JDK 17 was downloaded to the temp folder and Gradle wrapper generation started with it (result pending at time of writing).
+- Added `.github/workflows/android.yml` (CI): JDK 17 + Android SDK 36 → runs `:core:text:test`, `:core:audio:test`, and `:app:compileDebugKotlin` on every push/PR — remote compile verification without a local SDK.
+- Pinned `ndkVersion = "28.0.13004108"` (NDK r28+) in `:app` and `:core:engine-neutts` for 16 KB page alignment on Android 15/16.
+- Code cleanups: removed unused imports in `TtsAuxActivities` and a dead helper/import in `SonusTtsService`.
+
+### 2027-01-01 — Portable toolchain, wrapper generated, first real local build
+
+- Installed a portable toolchain in the temp folder (no system changes): Temurin JDK 17.0.21.1, Gradle 8.14.3, Android SDK (cmdline-tools + platforms;android-36 + build-tools;36.0.0 + platform-tools; licences accepted via fed stdin).
+- **Gradle wrapper generated** (`gradlew`, `gradlew.bat`, `gradle/wrapper/*`, Gradle 8.14.3) after fixing two real build-script bugs it exposed:
+  - Deprecated Kotlin DSL `kotlinOptions { jvmTarget = "17" }` is an error under Kotlin 2.2 → migrated all 13 build files to `kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }`.
+  - Version-catalog accessor `libs.androidx.material3` unresolved → renamed entry to `androidx-compose-material3` (`libs.androidx.compose.material3`) everywhere.
+- First compile pass then found and fixed: `AudioTrack.WRITE_MODE_STREAM` → `WRITE_BLOCKING` (the actual API constant); a misused `assertArrayEquals` in `AudioTrackPlayerMathTest`; and a `Short` vs `Int` boxing trap in the same test (`Short.MAX_VALUE.toInt()`).
+
+### 2027-01-01 — Performance monitor feature (`:feature:monitor`)
+
+- Per user request: dedicated **Performance** tab in the hamburger drawer (`Destination.PERFORMANCE`, Speed icon), its own module following the feature pattern.
+- `PerformanceSampler` (permission-free, IO dispatcher, 1 s cadence, collection-bound):
+  RAM total/available/low-memory + app PSS/private-dirty + Java heap; app CPU % (`/proc/self/stat` tick deltas) and system CPU % (`/proc/stat`), core count, load average, CPU frequency (best-effort); battery level/status/health/temperature/voltage/plugged/energy-counter (sticky intent + `BatteryManager`); thermal status + headroom (`PowerManager`, API 29/31 guarded) and readable thermal zones (best-effort — SELinux blocks them on most devices, shown as "Not available"); storage totals/app-cache size; cumulative traffic; uptime/device/Android/ABI.
+- `MonitorScreen` renders section cards (Memory/CPU/Battery/Thermal/Storage/System) with usage bars; sampling starts/stops with screen visibility (`LaunchedEffect`/`DisposableEffect`) so it costs nothing when the tab is closed. No permissions are requested or needed.
+- Wired in `settings.gradle.kts` (`:feature:monitor`), `:app` dependency, and `MainActivity` drawer + factory. Documented in `ARCHITECTURE.md` (module table) and `README.md` (features + structure).
+- Final verification build (`:core:text:test :core:audio:test :app:compileDebugKotlin`) result pending at time of writing; commit/push follows it.
+
+### 2027-01-01 — First successful local build; monitor resource inventory
+
+- Compile-fix chain after the first real build (all found by the compiler, all fixed):
+  unclosed KDoc in `AssetExtractor` (`/**` inside a comment starts a nested Kotlin block comment) → reworded; missing `:core:text` dependency in `:core:engine-neutts`; missing `activity-compose` in feature modules (for `rememberLauncherForActivityResult`); Room leaked into `:app` → database creation moved behind `VoiceDatabaseFactory` in `:core:data`, and Room switched to `api` there because `VoiceDatabase` (public surface) extends `RoomDatabase`.
+- **Result: `BUILD SUCCESSFUL`** — `:core:text:test` + `:core:audio:test` pass, `:app:compileDebugKotlin` (all modules incl. `:feature:monitor`) compiles. Verified locally with JDK 17.0.21.1 + Gradle 8.14.3 wrapper + SDK 36 in the portable temp toolchain. CI (`.github/workflows/android.yml`) mirrors this remotely.
+- **What the monitor monitors** (user asked): Memory (total/available/low + app PSS, private-dirty, Java heap), CPU (app %, system %, cores, freq best-effort, loadavg), Battery (level/status/health/temp/voltage/source/energy), Thermal (status, headroom, readable zones best-effort), Storage (volume total/free, app cache), System (uptime, cumulative RX/TX traffic, device/Android/ABI). Everything is permission-free; readings Android blocks (CPU freq, SoC zones, energy counter on some OEMs) show "Not available".
+- Build-log artefacts from local verification removed from the working tree before committing.
+
 ---
 
 ## Open blockers / next steps

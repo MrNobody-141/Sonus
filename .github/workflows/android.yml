@@ -1,0 +1,39 @@
+name: Android CI
+
+# Verifies the pure-logic unit tests and that all Kotlin (app + features + core)
+# compiles against SDK 36. Full APK assembly needs the model GGUFs (git-ignored)
+# and an NDK — see README "Quick start"; run that locally / on a release machine.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Make wrapper executable
+        run: chmod +x gradlew
+
+      - name: Unit tests (pure logic)
+        run: ./gradlew :core:text:test :core:audio:test --stacktrace
+
+      - name: Compile app Kotlin
+        run: ./gradlew :app:compileDebugKotlin --stacktrace

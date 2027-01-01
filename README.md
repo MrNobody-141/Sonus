@@ -31,6 +31,9 @@ text-to-speech engine. No server, no uploads, airplane-mode friendly.
   on another device.
 - **System TTS engine** — pick Project Sonus in Android Settings and *any* app
   (readers, TalkBack, …) speaks with your active cloned voice.
+- **Performance monitor** — a dedicated drawer tab showing live RAM, per-app/system CPU,
+  battery level/temperature/voltage, thermal status & headroom, storage and traffic —
+  using only permission-free Android APIs, sampled only while the tab is open.
 - **Private by design** — recordings, clones and text never leave the device unless
   you explicitly share a voice file.
 - **Modern Material 3 UI** — dynamic colour on Android 12+, flat authored surfaces,
@@ -122,7 +125,7 @@ core/
   engine-api/           TtsEngine port
   engine-neutts/        JNI implementation, asset extraction, native bridge (cpp/)
 feature/
-  speak/  voices/  clone/  settings/     one Screen + ViewModel per feature
+  speak/  voices/  clone/  settings/  monitor/   one Screen + ViewModel per feature
 assets (app/src/main/assets/)
   models/               GGUF weights (fetched locally — see Quick start)
   voices/               20 stock .mtv voices + voices.json

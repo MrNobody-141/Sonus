@@ -8,6 +8,8 @@ plugins {
 android {
     namespace = "com.sonus.app"
     compileSdk = 36
+    // NDK r28+: required for 16 KB page-size alignment on Android 15/16 devices.
+    ndkVersion = "28.0.13004108"
 
     defaultConfig {
         applicationId = "com.sonus.app"
@@ -29,7 +31,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
+    kotlin {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+}
     buildFeatures {
         compose = true
         buildConfig = true
@@ -57,6 +61,7 @@ dependencies {
     implementation(project(":feature:voices"))
     implementation(project(":feature:clone"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:monitor"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

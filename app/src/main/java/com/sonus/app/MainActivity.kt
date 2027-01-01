@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SpeakerNotes
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
@@ -55,6 +56,9 @@ import com.sonus.app.ui.SonusTheme
 import com.sonus.core.model.Voice
 import com.sonus.feature.clone.CloneScreen
 import com.sonus.feature.clone.CloneViewModel
+import com.sonus.feature.monitor.MonitorScreen
+import com.sonus.feature.monitor.MonitorViewModel
+import com.sonus.feature.monitor.PerformanceSampler
 import com.sonus.feature.settings.SettingsScreen
 import com.sonus.feature.settings.SettingsViewModel
 import com.sonus.feature.speak.SpeakScreen
@@ -67,6 +71,7 @@ private enum class Destination(val label: String, val icon: ImageVector) {
     SPEAK("Speak", Icons.Filled.VolumeUp),
     VOICES("Voice Manager", Icons.Filled.SpeakerNotes),
     CLONE("Clone a voice", Icons.Filled.Mic),
+    PERFORMANCE("Performance", Icons.Filled.Speed),
     SETTINGS("Settings", Icons.Filled.Settings),
 }
 
@@ -184,6 +189,12 @@ private fun SonusShell(container: AppContainer) {
                         CloneViewModel(container.audioCapture, container.engine, container.voiceRepository, container.dispatchers)
                     })
                     CloneScreen(vm, onDone = { destination = Destination.VOICES }, modifier = contentModifier)
+                }
+                Destination.PERFORMANCE -> {
+                    val vm: MonitorViewModel = viewModel(factory = factory { modelClass ->
+                        MonitorViewModel(PerformanceSampler(context, container.dispatchers))
+                    })
+                    MonitorScreen(vm, contentModifier)
                 }
                 Destination.SETTINGS -> {
                     val vm: SettingsViewModel = viewModel(factory = factory { modelClass ->

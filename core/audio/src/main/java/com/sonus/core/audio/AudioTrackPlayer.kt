@@ -36,7 +36,7 @@ class AudioTrackPlayer(
                 val t = ensureTrack(sampleRate)
                     ?: return@withContext AppResult.Failure(AppError.StorageError("Could not open audio output"))
                 val pcm = toPcm16(timeScale(samples, speechRate.coerceIn(0.5f, 2.0f)))
-                val written = t.write(pcm, 0, pcm.size, AudioTrack.WRITE_MODE_STREAM)
+                val written = t.write(pcm, 0, pcm.size, AudioTrack.WRITE_BLOCKING)
                 if (written < 0) AppResult.Failure(AppError.StorageError("AudioTrack write failed ($written)"))
                 else AppResult.Success(Unit)
             }

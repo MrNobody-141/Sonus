@@ -1,7 +1,6 @@
 package com.sonus.app
 
 import android.content.Context
-import androidx.room.Room
 import com.sonus.core.audio.AudioCapture
 import com.sonus.core.audio.AudioPlayer
 import com.sonus.core.audio.AudioTrackPlayer
@@ -11,7 +10,7 @@ import com.sonus.core.common.DefaultDispatcherProvider
 import com.sonus.core.common.DispatcherProvider
 import com.sonus.core.data.ConfigLoader
 import com.sonus.core.data.SettingsRepositoryImpl
-import com.sonus.core.data.VoiceDatabase
+import com.sonus.core.data.VoiceDatabaseFactory
 import com.sonus.core.data.VoiceFileStore
 import com.sonus.core.data.VoiceRepositoryImpl
 import com.sonus.core.engine.TtsEngine
@@ -56,9 +55,7 @@ class AppContainer private constructor(
                 is AppResult.Success -> r.value
                 is AppResult.Failure -> throw IllegalStateException("config.json unreadable: ${r.error.message}")
             }
-            val db = Room.databaseBuilder(context, VoiceDatabase::class.java, "sonus.db")
-                .fallbackToDestructiveMigration()
-                .build()
+            val db = VoiceDatabaseFactory.create(context)
             val files = VoiceFileStore(context, dispatchers)
             val voices = VoiceRepositoryImpl(db.voiceDao(), files, dispatchers)
             withContext(dispatchers.io) { voices.seedStockVoicesIfNeeded() }

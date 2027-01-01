@@ -68,6 +68,7 @@ Target platform: Android 12 (API 31) → Android 16 (API 36), arm64-v8a.
 | `:feature:voices` | Voice Manager screen + ViewModel | model, engine-api, audio, common | no |
 | `:feature:clone` | Clone screen + ViewModel | model, engine-api, audio, common | no |
 | `:feature:settings` | Settings screen + ViewModel | model, engine-api, common | no |
+| `:feature:monitor` | Performance screen + ViewModel + `PerformanceSampler` (permission-free platform metrics: RAM/PSS, CPU from `/proc`, battery, thermal, storage, traffic) | common, model, compose | sampler logic is Android-API-bound (instrumented on device); sampling only while screen visible |
 | `:core:model` | Domain types + repository ports | common | no |
 | `:core:common` | `AppResult`/`AppError`, dispatcher seam | — | no |
 | `:core:text` | `TextChunker` (unlimited-text strategy) | model, common | no — pure unit tests |

@@ -6,10 +6,8 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import com.sonus.app.R
 import com.sonus.app.SonusApp
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /**

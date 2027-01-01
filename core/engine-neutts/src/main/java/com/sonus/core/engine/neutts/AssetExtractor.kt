@@ -18,8 +18,8 @@ data class EnginePaths(
 )
 
 /**
- * First-run extraction (ARCHITECTURE.md §7): copies `assets/models/*.gguf` and
- * `assets/neutts-data/**` into app-private storage so the engine gets real paths.
+ * First-run extraction (ARCHITECTURE.md §7): copies the model GGUFs and the
+ * `neutts-data` tree into app-private storage so the engine gets real paths.
  * A marker file keyed by model file names+sizes triggers re-extraction when the
  * bundled models change (app update), and is a no-op otherwise.
  */

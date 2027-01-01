@@ -1,6 +1,5 @@
 package com.sonus.app.tts
 
-import android.os.Bundle
 import android.speech.tts.SynthesisCallback
 import android.speech.tts.SynthesisRequest
 import android.speech.tts.TextToSpeech
@@ -129,7 +128,4 @@ class SonusTtsService : TextToSpeechService() {
         scope.cancel()
         super.onDestroy()
     }
-
-    // SynthesisRequest extras we accept (utterance id passthrough is handled by the framework).
-    internal fun extrasIgnored(bundle: Bundle?) = bundle
 }

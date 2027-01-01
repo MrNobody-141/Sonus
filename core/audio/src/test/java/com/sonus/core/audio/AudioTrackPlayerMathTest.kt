@@ -1,6 +1,5 @@
 package com.sonus.core.audio
 
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,10 +10,10 @@ class AudioTrackPlayerMathTest {
     @Test fun `pcm16 conversion clamps and scales`() {
         val bytes = AudioTrackPlayer.toPcm16(floatArrayOf(0f, 1f, -1f, 2f))
         assertEquals(8, bytes.size)
-        assertArrayEquals(0, bytes[1].toInt())                    // 0 -> 0x0000
-        assertEquals(Short.MAX_VALUE, shortAt(bytes, 1).toInt())  // 1 -> 0x7FFF
+        assertEquals(0, bytes[1].toInt())                         // 0 -> 0x0000
+        assertEquals(Short.MAX_VALUE.toInt(), shortAt(bytes, 1).toInt())  // 1 -> 0x7FFF
         assertEquals(Short.MIN_VALUE.toInt() + 1, shortAt(bytes, 2).toInt()) // -1 -> -0x7FFF
-        assertEquals(Short.MAX_VALUE, shortAt(bytes, 3).toInt())  // clamped
+        assertEquals(Short.MAX_VALUE.toInt(), shortAt(bytes, 3).toInt())  // clamped
     }
 
     @Test fun `timeScale at 1x is identity`() {
